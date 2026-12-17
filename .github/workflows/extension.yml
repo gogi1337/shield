@@ -21,10 +21,10 @@ jobs:
         with:
           repository: pterodactyl/panel
           ref: 2.0-develop
-          path: pterodactyl/shield/.panel
+          path: .panel
       - run: npm ci && npm run sdk:generate && npm run sdk:testing
-        working-directory: pterodactyl/shield/.panel
-      - run: npm pkg set 'devDependencies.@pterodactyl/sdk=file:./.panel/packages/sdk' && npm install
+        working-directory: .panel
+      - run: npm pkg set 'devDependencies.@pterodactyl/sdk=file:../../.panel/packages/sdk' && npm install
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
