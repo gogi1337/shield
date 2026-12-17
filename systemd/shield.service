@@ -1,0 +1,40 @@
+[Unit]
+Description=shield eBPF/XDP DDoS filter
+Documentation=file:///usr/share/doc/shield/README.md
+After=network-online.target nftables.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=/usr/sbin/shield config validate -c /etc/shield/config.yaml
+ExecStart=/usr/sbin/shield daemon -c /etc/shield/config.yaml
+ExecReload=/bin/kill -HUP $MAINPID
+# `shield off` exits with 0 and is not restarted; crashes are.
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+RuntimeDirectory=shield
+RuntimeDirectoryMode=0750
+StateDirectory=shield
+
+# Only what loading BPF, attaching XDP/tcx, nftables and giving the socket
+# to group shield need. CAP_SYS_ADMIN: the XDP SYN-cookie program calls
+# conntrack kfuncs, which live in the nf_conntrack module, and resolving
+# module BTF needs it. Without it shield falls back to kernel SYN cookies.
+CapabilityBoundingSet=CAP_BPF CAP_NET_ADMIN CAP_PERFMON CAP_CHOWN CAP_SYS_ADMIN
+AmbientCapabilities=CAP_BPF CAP_NET_ADMIN CAP_PERFMON CAP_CHOWN CAP_SYS_ADMIN
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelModules=no
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,76 @@
+# shield configuration. Values are examples, not recommendations:
+# run in monitor mode first, watch `shield stats` / `shield top`, then set
+# limits well above your normal peaks (see README, "Tuning").
+
+interface: "eth0"          # required; shield never picks one by itself
+mode: "monitor"            # monitor | enforce. Start with monitor.
+xdp_mode: "native"         # native | generic (falls back to generic with a warning)
+
+management:
+  ssh_port: 22             # always allowed through the port filter
+  allow: []                # your admin IP(s); always allowed. Required for enforce.
+
+services:                  # host-side ports: what XDP sees, before Docker DNAT
+  - { name: minecraft, protocol: tcp, port: 25565 }
+  - { name: https,     protocol: tcp, port: 443 }
+  # Docker-published ports work with SYN cookies; to opt a TCP port out:
+  # - { name: app, protocol: tcp, port: 8080, syn_cookies: false }
+drop_unlisted_ports: false
+
+limits:
+  per_source_pps: 1000     # IPv4 per address, IPv6 per /64
+  per_source_syn_pps: 50
+  per_prefix_pps: 0        # per IPv4 /24 and IPv6 /48; 0 = 10 x per_source_pps
+  global_icmp_pps: 1000
+  global_udp_pps: 100000
+  global_tcp_pps: 0        # 0 = unlimited
+  global_other_pps: 0
+fragments: "pass"          # pass | drop
+
+auto_block:
+  enabled: true
+  after_seconds_over_limit: 5
+  block_seconds: 300
+
+allowlist: []
+
+fail_mode: "open"          # open: filter removed if the daemon dies | keep: stays (pinned)
+syn_cookies: "auto"        # auto (MITIGATING and up) | always | off
+
+adaptive:
+  enabled: true
+  learning_seconds: 86400
+  baseline_half_life_seconds: 600
+  enter_factor: { elevated: 3, mitigating: 6, high_risk: 12 }
+  enter_after_seconds: 5
+  exit_after_seconds: 60
+  absolute_pps: { elevated: 50000, mitigating: 150000, high_risk: 500000 }
+
+trusted_proxies: []        # e.g. Cloudflare ranges; see README before using
+proxy_only_ports: []
+
+# Pterodactyl 2.0 (docs/pterodactyl.md): this Wings node's allocations
+# become services, and the panel's shield extension controls shield.
+pterodactyl:
+  enabled: false
+  wings_config: "/etc/pterodactyl/config.yml"
+  api_key_file: "/etc/shield/pterodactyl.key"   # 0600; Application key: Nodes + Allocations read
+  sync_seconds: 60
+  allocations: "assigned"  # assigned (in use by a server) | all (the whole pool)
+  syn_cookies: true        # on synced TCP ports; works through Docker's port publishing
+
+remote_api:                # HTTPS API for the panel; every CLI command except `off`
+  enabled: false
+  listen: "0.0.0.0:8443"
+  token_file: "/etc/shield/remote-api.token"    # 0600, >= 32 characters
+  allow: []                # client IPs; the panel's is added automatically with pterodactyl
+  tls: "wings"             # wings (Wings' certificate) | files | off
+  # cert_file: ""          # tls: files
+  # key_file: ""
+
+metrics:
+  enabled: true
+  listen: "127.0.0.1:9105"
+
+logging:
+  level: "info"

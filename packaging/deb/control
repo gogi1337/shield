@@ -1,0 +1,18 @@
+Package: shield
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: shield developers <shield@localhost>
+Installed-Size: @SIZE@
+Depends: nftables
+Recommends: kmod
+Section: net
+Priority: optional
+Homepage: file:///usr/share/doc/shield/README.md
+Description: eBPF/XDP DDoS filter for a single Linux server
+ shield drops attack traffic in XDP before the kernel network stack:
+ allow/block lists, per-source and global rate limits, XDP SYN cookies,
+ auto-blocking and an adaptive mitigation engine. Controlled with the
+ `shield` CLI; exports Prometheus metrics.
+ .
+ It cannot help when the uplink itself is saturated: that needs upstream
+ (provider or scrubbing service) protection.

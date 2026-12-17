@@ -1,0 +1,39 @@
+{
+    "$schema": "./node_modules/@pterodactyl/sdk/manifest.schema.json",
+    "id": "shield",
+    "name": "Shield",
+    "version": "1.0.0",
+    "requires": {
+        "panel": "^2.0.0-dev",
+        "sdk": ">=2.0.0 <3.0",
+        "php": "^8.3"
+    },
+    "description": "DDoS protection for Wings nodes: status, traffic, blocks and mitigation from the admin panel.",
+    "provider": "Shield\\ShieldProvider",
+    "ui": {
+        "entry": "dist/client.js",
+        "mode": "native",
+        "prefix": "shd",
+        "screens": [
+            {
+                "id": "overview",
+                "area": "admin",
+                "path": "shield",
+                "nav": {
+                    "label": "Shield",
+                    "icon": "shield"
+                }
+            },
+            {
+                "id": "node",
+                "area": "admin",
+                "parent": "admin.node",
+                "path": "shield",
+                "nav": {
+                    "label": "Shield"
+                }
+            }
+        ]
+    },
+    "icon": "shield"
+}

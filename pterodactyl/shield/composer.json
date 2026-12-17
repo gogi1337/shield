@@ -1,0 +1,11 @@
+{
+    "description": "DDoS protection for Wings nodes: status, traffic, blocks and mitigation from the admin panel.",
+    "autoload": {
+        "psr-4": {
+            "Shield\\": "src/"
+        }
+    },
+    "config": {
+        "autoloader-suffix": "ShieldExtension"
+    }
+}

@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ]; then
+	# Removes the filter even when it is pinned (fail_mode keep).
+	/usr/sbin/shield off >/dev/null 2>&1 || true
+	if [ -d /run/systemd/system ]; then
+		systemctl stop shield.service 2>/dev/null || true
+		systemctl disable shield.service 2>/dev/null || true
+	fi
+fi
+exit 0

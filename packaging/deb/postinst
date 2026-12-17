@@ -1,0 +1,25 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+	getent group shield >/dev/null || groupadd --system shield
+	modprobe nf_conntrack 2>/dev/null || true
+	sysctl -q -p /usr/lib/sysctl.d/90-shield.conf 2>/dev/null || true
+	if [ -d /run/systemd/system ]; then
+		systemctl daemon-reload || true
+		# Upgrade: restart if running. With fail_mode keep the filter stays
+		# attached across the restart.
+		[ -n "$2" ] && systemctl try-restart shield.service || true
+	fi
+	if [ -z "$2" ]; then
+		cat <<'MSG'
+shield is installed but not started. Next:
+  1. edit /etc/shield/config.yaml (interface, your admin IP, services)
+  2. shield config validate -c /etc/shield/config.yaml
+  3. systemctl enable --now shield     (starts in monitor mode)
+  4. watch `shield stats` / `shield top`, then set mode: enforce
+Add yourself to group shield for read-only CLI access.
+Pterodactyl node? See /usr/share/doc/shield/pterodactyl.md.
+MSG
+	fi
+fi
+exit 0
