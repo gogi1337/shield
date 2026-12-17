@@ -6,7 +6,7 @@ UID       := $(shell id -u)
 GID       := $(shell id -g)
 # Caches live in a docker volume so the source tree only gets user-owned files.
 DOCKER_RUN = docker run --rm -v $(CURDIR):/src -v shield-cache:/cache \
-             -e GOCACHE=/cache/build -e GOMODCACHE=/cache/mod -e GOFLAGS=-buildvcs=false -w /src
+             -e GOCACHE=/cache/build -e GOMODCACHE=/cache/mod -e GOFLAGS=-buildvcs=false -e VERSION=$(VERSION) -w /src
 # Least privilege for BPF tests; the container keeps its own network namespace,
 # so nothing is attached to host interfaces. SHIELD_LAB=1 allows tests to
 # create veths/groups (only ever set inside this throwaway container).

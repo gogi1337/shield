@@ -1,0 +1,17 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      # The test containers set a conntrack sysctl and use SYNPROXY.
+      - run: sudo modprobe nf_conntrack
+      - run: make dev-image
+      - run: make docker-build
+      - run: make docker-test
+      - run: make docker-integration
