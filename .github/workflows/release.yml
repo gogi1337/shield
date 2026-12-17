@@ -1,0 +1,27 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build .deb and binary
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          make dev-image
+          make docker-deb VERSION=$v
+          dpkg-deb --fsys-tarfile dist/shield_${v}_amd64.deb | tar -xO ./usr/sbin/shield > dist/shield-linux-amd64
+          chmod +x dist/shield-linux-amd64
+          cp pterodactyl/shield.pteroext dist/
+          (cd dist && sha256sum * > SHA256SUMS)
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes
